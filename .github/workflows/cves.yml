@@ -1,0 +1,28 @@
+# Looks weekly for known flaws in everything pinned here. One can be published against a version
+# nobody changed, and no event announces it. A failed run is emailed.
+name: Known flaws
+
+on:
+  schedule:
+    - cron: "41 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: "24.24.0"
+
+      - run: node checks/cves.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
